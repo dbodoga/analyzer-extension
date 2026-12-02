@@ -1,3 +1,5 @@
+import { scoreUrl } from "./ml/score-url.mjs";
+
 let coadaSalvare = Promise.resolve();
 
 // Pune operațiile de salvare în ordine.
@@ -47,7 +49,16 @@ function salveazaCerere(details) {
         const adresa = new URL(details.url);
         const inceput = dateTimp[cheieTimp];
 
+        let evaluare = null;
+
+        try {
+            evaluare = scoreUrl(details.url);
+        } catch (eroare) {
+            console.error("Eroare la evaluarea URL-ului:", eroare);
+        }
+
         const cerere = {
+            evaluare: evaluare,
             nr: statistici.numar + 1,
             id: details.requestId,
             domeniu: adresa.hostname,
@@ -95,11 +106,12 @@ chrome.webRequest.onCompleted.addListener((details) => {
         salveazaCerere(details);
 
         if (details.type === "main_frame" && details.tabId >= 0) {
-            const cheie = "site_" + details.tabId;
+            const url = details.url.split("#")[0];
+            const cheie = "site_" + details.tabId + "_" + encodeURIComponent(url);
 
             chrome.storage.session.set({
                 [cheie]: {
-                    url: details.url,
+                    url: url,
                     ip: details.ip || "—",
                     status: details.statusCode
                 }
@@ -113,7 +125,10 @@ chrome.webRequest.onErrorOccurred.addListener((details) => {
         salveazaCerere(details);
 
         if (details.type === "main_frame" && details.tabId >= 0) {
-            chrome.storage.session.remove("site_" + details.tabId);
+            const url = details.url.split("#")[0];
+            const cheie = "site_" + details.tabId + "_" + encodeURIComponent(url);
+
+            chrome.storage.session.remove(cheie);
         }
     },
     { urls: ["http://*/*", "https://*/*"] }
@@ -170,5 +185,14 @@ chrome.tabs.onRemoved.addListener((tabId) => {
             cheieCereri,
             cheieStatistici
         ]);
+
+        const dateSesiune = await chrome.storage.session.get(null);
+        const prefix = "site_" + tabId + "_";
+
+        const cheiSite = Object.keys(dateSesiune).filter((cheie) =>
+            cheie.startsWith(prefix)
+        );
+
+        await chrome.storage.session.remove(cheiSite);
     });
 });
