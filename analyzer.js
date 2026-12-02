@@ -296,9 +296,13 @@ function afiseazaCereri() {
                     if (
                         index === valori.length - 1 &&
                         cerere.evaluare?.status === "ok" &&
-                        cerere.evaluare.predicted_label === 1
+                        Number.isFinite(cerere.evaluare.score)
                     ) {
-                        celula.classList.add("semnal-suspect");
+                        if (cerere.evaluare.predicted_label === 1) {
+                            celula.classList.add("semnal-suspect");
+                        } else if (cerere.evaluare.predicted_label === 0) {
+                            celula.classList.add("semnal-sub-prag");
+                        }
                     }
 
                     rand.appendChild(celula);
