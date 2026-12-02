@@ -169,3 +169,12 @@ th[aria-sort="ascending"]::after {
 th[aria-sort="descending"]::after {
   content: " ▼";
 }
+
+.semnal-suspect {
+  color: #8a6500;
+  font-weight: bold;
+}
+
+.semnal-sub-prag {
+  color: #527a5a;
+}
