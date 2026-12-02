@@ -29,11 +29,11 @@ function actualizeazaSite() {
         siteProtocol.textContent = adresa.protocol.slice(0, -1).toUpperCase();
         campLink.value = fila.url;
 
-        const cheie = "site_" + fila.id;
+        const urlCurent = fila.url.split("#")[0];
+        const cheie = "site_" + fila.id + "_" + encodeURIComponent(urlCurent);
 
         chrome.storage.session.get(cheie, (data) => {
             const site = data[cheie];
-            const urlCurent = fila.url.split("#")[0];
 
             if (site && site.url === urlCurent) {
                 document.getElementById("site-ip").textContent = site.ip;
@@ -98,6 +98,35 @@ const campFiltru = document.getElementById("filtru");
 let coloanaSortare = null;
 let sortareCrescatoare = true;
 
+function formateazaSemnalUrl(cerere) {
+    const evaluare = cerere.evaluare;
+
+    if (
+        !evaluare ||
+        evaluare.status !== "ok" ||
+        !Number.isFinite(evaluare.score)
+    ) {
+        return "Fără semnal (neevaluat)";
+    }
+
+    const scor = evaluare.score.toFixed(3);
+    let rezultat;
+
+    if (evaluare.predicted_label === 1) {
+        rezultat = "suspicios: " + scor;
+    } else if (evaluare.predicted_label === 0) {
+        rezultat = "sub_prag: " + scor;
+    } else {
+        return "fara_semnal (neevaluat)";
+    }
+
+    if (cerere.tip !== "main_frame" && cerere.tip !== "sub_frame") {
+        rezultat += " (experimental)";
+    }
+
+    return rezultat;
+}
+
 function afiseazaCereri() {
     chrome.tabs.query({ active: true, currentWindow: true }, (file) => {
         const fila = file[0];
@@ -113,19 +142,33 @@ function afiseazaCereri() {
 
             if (coloanaSortare) {
                 cereri.sort((a, b) => {
-                    const valoareA = a[coloanaSortare];
-                    const valoareB = b[coloanaSortare];
+                    let valoareA = a[coloanaSortare];
+                    let valoareB = b[coloanaSortare];
+
+                    if (coloanaSortare === "scorModel") {
+                        valoareA = a.evaluare?.status === "ok" &&
+                            Number.isFinite(a.evaluare.score)
+                            ? a.evaluare.score
+                            : null;
+
+                        valoareB = b.evaluare?.status === "ok" &&
+                            Number.isFinite(b.evaluare.score)
+                            ? b.evaluare.score
+                            : null;
+                    }
 
                     // Valorile lipsă rămân la sfârșit.
                     if (valoareA == null && valoareB == null) return 0;
                     if (valoareA == null) return 1;
                     if (valoareB == null) return -1;
 
-                    const rezultat = String(valoareA).localeCompare(
-                        String(valoareB),
-                        undefined,
-                        { numeric: true, sensitivity: "base" }
-                    );
+                    const rezultat = coloanaSortare === "scorModel"
+                        ? valoareA - valoareB
+                        : String(valoareA).localeCompare(
+                            String(valoareB),
+                            undefined,
+                            { numeric: true, sensitivity: "base" }
+                        );
 
                     return sortareCrescatoare ? rezultat : -rezultat;
                 });
@@ -199,6 +242,10 @@ function afiseazaCereri() {
                             valoare = cerere.timp === null ? "—" : String(cerere.timp);
                             break;
 
+                        case "signal":
+                            valoare = formateazaSemnalUrl(cerere);
+                            break;
+
                         default:
                             cautare = filtru;
                             valoare = [
@@ -209,7 +256,8 @@ function afiseazaCereri() {
                                 cerere.metoda,
                                 cerere.status,
                                 cerere.tip,
-                                cerere.timp === null ? "—" : cerere.timp + " ms"
+                                cerere.timp === null ? "—" : cerere.timp + " ms",
+                                formateazaSemnalUrl(cerere)
                             ].join(" ");
                     }
 
@@ -221,6 +269,8 @@ function afiseazaCereri() {
                 }
 
                 const rand = document.createElement("tr");
+
+                const rezultatModel = formateazaSemnalUrl(cerere);
 
                 if ((typeof cerere.status === "number" && cerere.status >= 400) || typeof cerere.status === "string") {
                     rand.classList.add("cerere-eroare");
@@ -234,14 +284,25 @@ function afiseazaCereri() {
                     cerere.metoda,
                     cerere.status,
                     cerere.tip,
-                    cerere.timp === null ? "—" : cerere.timp + " ms"
+                    cerere.timp === null ? "—" : cerere.timp + " ms",
+                    rezultatModel
                 ];
 
-                for (const valoare of valori) {
+                valori.forEach((valoare, index) => {
                     const celula = document.createElement("td");
                     celula.textContent = valoare;
+
+                    // Ultima celulă conține rezultatul modelului.
+                    if (
+                        index === valori.length - 1 &&
+                        cerere.evaluare?.status === "ok" &&
+                        cerere.evaluare.predicted_label === 1
+                    ) {
+                        celula.classList.add("semnal-suspect");
+                    }
+
                     rand.appendChild(celula);
-                }
+                });
 
                 listaCereri.appendChild(rand);
             }
@@ -279,7 +340,8 @@ const campuriSortare = [
     "metoda",
     "status",
     "tip",
-    "timp"
+    "timp",
+    "scorModel"
 ];
 
 antete.forEach((antet, index) => {
@@ -287,7 +349,10 @@ antete.forEach((antet, index) => {
         // Nu sortăm când utilizatorul redimensionează coloana.
         if (e.target.closest(".redimensionare")) return;
 
+        if (index >= campuriSortare.length) return;
+
         const camp = campuriSortare[index];
+        
 
         if (coloanaSortare === camp) {
             sortareCrescatoare = !sortareCrescatoare;
@@ -403,7 +468,8 @@ butonExport.addEventListener("click", async () => {
                 "Method",
                 "Status",
                 "Type",
-                "Time (ms)"
+                "Time (ms)",
+                "URL Signal"
             ];
 
             const randuri = cereri.map((cerere) => [
@@ -414,7 +480,8 @@ butonExport.addEventListener("click", async () => {
                 cerere.metoda,
                 cerere.status,
                 cerere.tip,
-                cerere.timp
+                cerere.timp,
+                formateazaSemnalUrl(cerere)
             ]);
 
             function valoareCSV(valoare) {
