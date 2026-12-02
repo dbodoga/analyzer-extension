@@ -2,7 +2,8 @@
   "permissions": ["webRequest", "storage", "activeTab", "tabs", "downloads"],
   "host_permissions": ["http://*/*", "https://*/*"],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
   },
   "name": "HTTP/HTTPS Analyzer",
   "description": "Extensie de browser pentru analizarea cererilor HTTP/HTTPS și identificarea comportamentelor potențial suspecte",
