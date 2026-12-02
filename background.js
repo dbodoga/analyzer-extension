@@ -159,3 +159,15 @@ chrome.runtime.onMessage.addListener((mesaj) => {
         }
     });
 });
+
+chrome.tabs.onRemoved.addListener((tabId) => {
+    const cheieCereri = "cereri_" + tabId;
+    const cheieStatistici = "statistici_" + tabId;
+
+    adaugaInCoada(async () => {
+        await chrome.storage.local.remove([
+            cheieCereri,
+            cheieStatistici
+        ]);
+    });
+});
