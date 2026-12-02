@@ -48,6 +48,7 @@ function salveazaCerere(details) {
         const inceput = dateTimp[cheieTimp];
 
         const cerere = {
+            nr: statistici.numar + 1,
             id: details.requestId,
             domeniu: adresa.hostname,
             nume: adresa.pathname + adresa.search,

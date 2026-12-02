@@ -167,6 +167,10 @@ function afiseazaCereri() {
                     let valoare;
 
                     switch (categorie) {
+                        case "nr":
+                            valoare = String(cerere.nr ?? "");
+                            break;
+
                         case "id":
                             valoare = String(cerere.id);
                             break;
@@ -198,6 +202,7 @@ function afiseazaCereri() {
                         default:
                             cautare = filtru;
                             valoare = [
+                                cerere.nr,
                                 cerere.id,
                                 cerere.domeniu,
                                 cerere.nume,
@@ -222,6 +227,7 @@ function afiseazaCereri() {
                 }
 
                 const valori = [
+                    cerere.nr ?? "—",
                     cerere.id,
                     cerere.domeniu,
                     cerere.nume,
@@ -266,6 +272,7 @@ const antete = tabel.querySelectorAll("th");
 const coloane = tabel.querySelectorAll("col");
 
 const campuriSortare = [
+    "nr",
     "id",
     "domeniu",
     "nume",
@@ -389,6 +396,7 @@ butonExport.addEventListener("click", async () => {
             tipFisier = "application/json;charset=utf-8";
         } else {
             const antet = [
+                "Nr.",
                 "ID",
                 "Request domain",
                 "Request name",
@@ -399,6 +407,7 @@ butonExport.addEventListener("click", async () => {
             ];
 
             const randuri = cereri.map((cerere) => [
+                cerere.nr,
                 cerere.id,
                 cerere.domeniu,
                 cerere.nume,
