@@ -300,10 +300,12 @@ function afiseazaCereri() {
                         cerere.evaluare?.status === "ok" &&
                         Number.isFinite(cerere.evaluare.score)
                     ) {
-                        if (cerere.evaluare.predicted_label === 1) {
-                            celula.classList.add("semnal-suspect");
-                        } else if (cerere.evaluare.predicted_label === 0) {
+                        if (cerere.evaluare.state === "below_threshold") {
                             celula.classList.add("semnal-sub-prag");
+                        } else if (cerere.evaluare.state === "suspect") {
+                            celula.classList.add("semnal-suspect");
+                        } else if (cerere.evaluare.state === "likely_malicious") {
+                            celula.classList.add("semnal-risc-ridicat");
                         }
                     }
 
