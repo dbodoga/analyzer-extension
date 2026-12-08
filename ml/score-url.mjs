@@ -55,8 +55,19 @@ export function scoreUrl(input) {
   if (extracted.status !== 'ok') {
     return { ...base, ...extracted, state: 'unevaluated', score: null, predicted_label: null };
   }
-  const { score } = predictHybridInput(extracted);
+  const { score, tree, linear } = predictHybridInput(extracted);
   const state = classifyUrlScore(score, thresholds);
   if (state === 'unevaluated') throw new Error('Non-finite hybrid score');
-  return { ...base, status: 'ok', reason: null, state, score, predicted_label: Number(state !== 'below_threshold') };
+  return {
+    ...base,
+    status: 'ok',
+    reason: null,
+    state,
+    score,
+    predicted_label: Number(state !== 'below_threshold'),
+    componente: {
+      lightgbm: tree,
+      ngrame: linear
+    }
+  };
 }
