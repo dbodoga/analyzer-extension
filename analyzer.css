@@ -170,8 +170,13 @@ th[aria-sort="descending"]::after {
   content: " ▼";
 }
 
+.semnal-risc-ridicat {
+  color: #d15f08;
+  font-weight: bold;
+}
+
 .semnal-suspect {
-  color: #8a6500;
+  color: #cba303;
   font-weight: bold;
 }
 
