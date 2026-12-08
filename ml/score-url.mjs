@@ -24,5 +24,10 @@ export function scoreUrl(input) {
     model_version: MODEL_METADATA.model_version, status: extracted.status, reason: extracted.reason };
   if (extracted.status !== 'ok') return { ...base, score: null, predicted_label: null };
   const { score, predicted_label } = predictFeatureVector(extracted.feature_values);
-  return { ...base, score, predicted_label };
+  return {
+    ...base,
+    score,
+    predicted_label,
+    feature_values: predicted_label === 1 ? extracted.feature_values : null
+  };
 }
