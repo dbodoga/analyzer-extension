@@ -300,6 +300,18 @@ function afiseazaCereri() {
                         cerere.evaluare?.status === "ok" &&
                         Number.isFinite(cerere.evaluare.score)
                     ) {
+                        const evaluare = cerere.evaluare;
+
+                        if (evaluare.thresholds) {
+                            celula.title =
+                                "Model: " + evaluare.model_version + "\n" +
+                                "Scor: " + evaluare.score.toFixed(6) + "\n" +
+                                "LightGBM: " + (evaluare.componente?.lightgbm?.toFixed(6) ?? "—") + "\n" +
+                                "N-grame: " + (evaluare.componente?.ngrame?.toFixed(6) ?? "—") + "\n" +
+                                "Prag suspicios: " + evaluare.thresholds.suspect.toFixed(6) + "\n" +
+                                "Prag risc ridicat: " + evaluare.thresholds.likely_malicious.toFixed(6);
+                        }
+
                         if (cerere.evaluare.state === "below_threshold") {
                             celula.classList.add("semnal-sub-prag");
                         } else if (cerere.evaluare.state === "suspect") {
