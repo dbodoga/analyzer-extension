@@ -98,6 +98,21 @@ const campFiltru = document.getElementById("filtru");
 let coloanaSortare = null;
 let sortareCrescatoare = true;
 
+const numeCaracteristici = [
+    "Lungimea URL-ului",
+    "Lungimea domeniului",
+    "Lungimea căii",
+    "Puncte în domeniu",
+    "Cratime în domeniu",
+    "Segmente în cale",
+    "Proporția cifrelor",
+    "Secvențe codificate",
+    "Domeniu de tip IP",
+    "Domeniu Punycode",
+    "Date de autentificare în URL",
+    "Port neimplicit"
+];
+
 function formateazaSemnalUrl(cerere) {
     const evaluare = cerere.evaluare;
 
@@ -300,6 +315,16 @@ function afiseazaCereri() {
                     ) {
                         if (cerere.evaluare.predicted_label === 1) {
                             celula.classList.add("semnal-suspect");
+
+                            const caracteristici = cerere.evaluare.feature_values;
+
+                            if (Array.isArray(caracteristici) && caracteristici.length === 12) {
+                                celula.title = caracteristici
+                                    .map((valoare, index) => {
+                                        return numeCaracteristici[index] + ": " + valoare;
+                                    })
+                                    .join("\n");
+                            }
                         } else if (cerere.evaluare.predicted_label === 0) {
                             celula.classList.add("semnal-sub-prag");
                         }
