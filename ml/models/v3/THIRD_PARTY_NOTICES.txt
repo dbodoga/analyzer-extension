@@ -1,6 +1,10 @@
-The model arithmetic was generated with m2cgen 0.10.0. Its tree assembler
-was locally specialized to preserve scikit-learn 1.8.0 leaf proportions.
+The LightGBM model arithmetic was generated with m2cgen 0.10.0.
 Upstream: https://github.com/BayesWitnesses/m2cgen
+
+The embedded Public Suffix List is distributed under MPL-2.0. Its complete source
+text and original license notice are preserved in suffix-data.mjs (PSL_TEXT).
+Upstream: https://publicsuffix.org/list/public_suffix_list.dat
+License: https://mozilla.org/MPL/2.0/
 
 The MIT License (MIT)
 

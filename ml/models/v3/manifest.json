@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "metadata": {
+    "model_version": "url-hybrid-v3.0.0",
+    "contract_id": "http-url-lexical",
+    "contract_version": "3.0.0",
+    "feature_order": [
+      "url_length_without_query_or_fragment",
+      "hostname_length",
+      "path_length",
+      "hostname_dot_count",
+      "hostname_hyphen_count",
+      "path_segment_count",
+      "digit_ratio_without_query_or_fragment",
+      "percent_encoding_count_without_query_or_fragment",
+      "has_ip_hostname",
+      "has_punycode_hostname",
+      "has_userinfo",
+      "has_nondefault_port",
+      "is_https",
+      "registrable_label_length",
+      "subdomain_count",
+      "max_hostname_label_length",
+      "max_path_segment_length",
+      "hostname_digit_ratio",
+      "path_digit_ratio",
+      "hostname_entropy",
+      "path_entropy",
+      "path_percent_encoding_count",
+      "path_separator_count",
+      "path_embedded_url_count",
+      "hostname_phishing_token_count",
+      "path_phishing_token_count",
+      "public_suffix_id",
+      "offsite_brand_subdomain",
+      "offsite_brand_path",
+      "offsite_critical_subdomain",
+      "offsite_critical_path",
+      "subdomain_consonant_vowel_ratio",
+      "path_consonant_vowel_ratio",
+      "registrable_consonant_vowel_ratio",
+      "subdomain_longest_consonant_run",
+      "path_longest_consonant_run",
+      "registrable_longest_consonant_run",
+      "subdomain_longest_digit_run",
+      "path_longest_digit_run",
+      "registrable_longest_digit_run",
+      "path_uppercase_count",
+      "subdomain_nonalnum_ratio",
+      "path_nonalnum_ratio",
+      "subdomain_registrable_ratio",
+      "path_url_ratio",
+      "private_suffix",
+      "subdomain_longest_token",
+      "path_longest_token",
+      "path_token_count",
+      "path_token_unique_ratio",
+      "path_has_extension",
+      "path_hex_token_count",
+      "registrable_digit_ratio",
+      "psl_oof_log_odds",
+      "tld_oof_log_odds"
+    ],
+    "class_order": [
+      0,
+      1
+    ],
+    "weights": {
+      "lightgbm": 0.75,
+      "ngram": 0.25
+    },
+    "thresholds": {
+      "suspect": 0.5709436220585518,
+      "likely_malicious": 0.627052582245509
+    },
+    "threshold_comparison": "score >= threshold",
+    "threshold_policy": "variant_A",
+    "frozen_psl_sha256": "017501d3fa7911c60ac7e0f68df4122b07216c585c15dc30e0f0c74b8d13a2b9",
+    "vocabulary_size": 32000,
+    "selection_sha256": "2cb64e1b927d1c627c3c4cc6d279f893405ca5e639239add6d94ab85137034fa",
+    "python_model_sha256": "99f3c1fee9e1b4dc91fa07883f19ea33a9081383e09abb7dc8ee59c1a5be045c"
+  },
+  "extractor_sha256": {
+    "ml/normalize-url.mjs": "669ece7a92d58764fc1888f9461577db483002e5d7597ba4642195949672d454",
+    "ml/url-features.mjs": "9348e4e704b9545a89f4878a7dd4306149098b06dc85885441094f5e92c24754",
+    "ml/url-features-v2.mjs": "cf27fc9a311355e23cdf3fef04214e46476a8cd3d135aa476b639ecd2f8c1784",
+    "ml/url-core-v2-contract.json": "565eb59e3743f1d446c747b1efe34f9df404da5b17660b253842b7d2addf13f8",
+    "ml/url-core-v2-contract.mjs": "abc724eba5a403809102c44303ec171625908ecf4b81fffa7a04f30f15b7e4b4",
+    "ml/url-features-v3.mjs": "c35a527dfdf316f8ed8869ad6d7887a4e4d03031500d5dea8d381657d6a8e35d"
+  },
+  "runtime_assets": {
+    "lightgbm.mjs": {
+      "bytes": 1586555,
+      "sha256": "3e1eb9971a311bb57375fdaa446943c3d2092822b0bec8119b1b4711ef52ee63"
+    },
+    "linear-data.mjs": {
+      "bytes": 704603,
+      "sha256": "16a2bac72d9fe8df068af2ad1095aee4db583d646e1d9a82d18c0ccfad74d023"
+    },
+    "suffix-data.mjs": {
+      "bytes": 423263,
+      "sha256": "438ea2bace7279884411b6f1de793dfd647bfa0c932c75419f157cb6d9c71a12"
+    },
+    "THIRD_PARTY_NOTICES.txt": {
+      "bytes": 1463,
+      "sha256": "bf7cfcbf1c3507c804d22283b5d2396251999fd2715396746d0895dd45bc03f9"
+    }
+  },
+  "exporter_sha256": "8971a7606de3db9039e5d413c7b326100f85e928ef1100c7f40ea3c42dee7935",
+  "packages": {
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "scikit-learn": "1.8.0",
+    "joblib": "1.5.2",
+    "xgboost": "2.1.4",
+    "lightgbm": "4.6.0",
+    "m2cgen": "0.10.0"
+  }
+}
